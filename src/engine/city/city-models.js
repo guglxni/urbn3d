@@ -105,7 +105,7 @@ const makeOnRoof = () => {
 };
 
 /** The models of the city. Each is drawn many times, from a few numbers for every building or tree */
-export function makeCityModels({ textures, makeMaterial, makeShadowMaterial, addMesh, onGround, throwShadow, warm }) {
+export function makeCityModels({ facades, textures, makeMaterial, makeShadowMaterial, addMesh, onGround, throwShadow, warm }) {
   const onRoof = makeOnRoof(),
     side = THREE.DoubleSide;
   const detailed = new THREE.DataTexture(new Uint8Array(SQUARES_X * SQUARES_Z), SQUARES_X, SQUARES_Z, THREE.RedFormat);
@@ -113,7 +113,7 @@ export function makeCityModels({ textures, makeMaterial, makeShadowMaterial, add
   detailed.needsUpdate = true;
 
   const uDetailed = { value: detailed },
-    uWalls = { value: textures.facades() },
+    uWalls = { value: facades },
     // the few buildings of the wide view, which stay away where all of them are drawn
     farDefines = { FAR: 1, FIRST_SQUARE: `${-FIRST_X}, ${-FIRST_Z}`, SQUARES: `${SQUARES_X}, ${SQUARES_Z}` };
   const makeBuildingMaterials = (defines = {}, uniforms = {}) => ({

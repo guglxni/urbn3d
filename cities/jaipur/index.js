@@ -60,7 +60,7 @@ export default {
   ],
   busStop: { roof: '#a8483c', frame: '#b9aea2', poster: '#ead9c4' },
   shops: {
-    font: '"Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
+    font: '"Anek Latin Variable","Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
     words: [
       ['लहरिया साड़ी', 'LEHERIYA SAREES'],
       ['मेडिकल', 'MEDICALS'],

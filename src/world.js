@@ -55,7 +55,17 @@ const makeScreens = ({ makeMaterial, addMesh, groundPaint }) => {
   return { blackout: add(blackoutFragment, 999, { uOpacity }), uOpacity, backdrop: add(backdropFragment, -100) };
 };
 
-const pause = () => new Promise((resolve) => setTimeout(resolve, 4));
+const pause = () => new Promise((resolve) => setTimeout(resolve, 4)),
+  LONGEST = 30; // milliseconds of work at once
+/** A pause where one is due */
+const makeBreathe = () => {
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < LONGEST) return;
+    await pause();
+    since = performance.now();
+  };
+};
 
 /**
  * The 3D view: puts its parts together, draws a frame, and offers the rest of the app a small set of functions.
@@ -97,9 +107,10 @@ export async function makeScene(canvas, labelBox, data, planner, fileUrl) {
   world.resize();
   camera.layers.enable(METRO);
   const step = () => {
-    warm.begin();
-    return pause();
-  };
+      warm.begin();
+      return pause();
+    },
+    breathe = makeBreathe();
   makeSolids(world);
   const ground = makeGround(world);
   await step();
@@ -107,6 +118,7 @@ export async function makeScene(canvas, labelBox, data, planner, fileUrl) {
   await step();
   makeTrackShapes(world);
   await pause();
+  world.facades = await world.textures.facades(breathe);
   const city = (world.city = makeCity(world));
   await step();
   const others = new Set(scene.children),
@@ -123,7 +135,7 @@ export async function makeScene(canvas, labelBox, data, planner, fileUrl) {
     }
   await step();
   makeHills(world);
-  makeLandmarks(world);
+  await makeLandmarks(world, breathe);
   await step();
   makeCamera(world);
   const overlay = makeOverlay(world),

@@ -1,4 +1,6 @@
-const PROJECT = import.meta.env?.VITE_CLARITY; // the code of a Microsoft Clarity project, given when the site is built. Usually none
+// The Microsoft Clarity project of a site. Localhost, test links and copies of this repository count nothing, unless they are built with their own
+const PROJECTS = { 'urbn3d.pages.dev': '10065lwi6j9' },
+  PROJECT = import.meta.env?.VITE_CLARITY || PROJECTS[globalThis.location?.hostname];
 
 export const areVisitsCounted = Boolean(PROJECT);
 

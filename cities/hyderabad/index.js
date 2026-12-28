@@ -69,7 +69,7 @@ export default {
   ],
   busStop: { roof: '#2f5f8a', frame: '#a3a7a8', poster: '#e6dfcf' },
   shops: {
-    font: '"Anek Telugu Variable","Noto Sans Telugu",sans-serif',
+    font: '"Anek Latin Variable","Anek Telugu Variable","Noto Sans Telugu",sans-serif',
     words: [
       ['బిర్యానీ', 'BIRYANI'],
       ['మెడికల్స్', 'MEDICALS'],

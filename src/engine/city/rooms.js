@@ -3,11 +3,19 @@
 const WIDEST = 160, // metres. Longer boxes are made of several
   toByte = (share) => Math.min(255, share * 255);
 
-const isIn = (room, x, z) => {
-  if (Array.isArray(room)) return x > room[0] && x < room[1] && z > room[2] && z < room[3];
-  const [dx, dz] = [x - room.x, z - room.z],
-    [cosine, sine] = [Math.cos(room.angle), Math.sin(room.angle)];
-  return Math.abs(dx * cosine + dz * sine) < room.width / 2 && Math.abs(dz * cosine - dx * sine) < room.depth / 2;
+/** Gives the function that says whether a point is in the room. Every house and tree of the city is asked for */
+const testFor = (room) => {
+  if (Array.isArray(room)) {
+    const [west, east, north, south] = room;
+    return (x, z) => x > west && x < east && z > north && z < south;
+  }
+  const [cosine, sine, reach] = [Math.cos(room.angle), Math.sin(room.angle), Math.hypot(room.width, room.depth) / 2];
+  return (x, z) => {
+    const dx = x - room.x,
+      dz = z - room.z;
+    if (Math.abs(dx) > reach || Math.abs(dz) > reach) return false;
+    return Math.abs(dx * cosine + dz * sine) < room.width / 2 && Math.abs(dz * cosine - dx * sine) < room.depth / 2;
+  };
 };
 
 /**
@@ -15,7 +23,8 @@ const isIn = (room, x, z) => {
  * width, depth, direction, height], what throws a shadow there, and what the camera keeps out of. roofs: the same, but open below
  */
 export const makePlaces = ({ rooms = [], clearings = [], boxes = [], roofs = [] }) => {
-  const isTaken = (x, z) => rooms.some((room) => isIn(room, x, z)),
+  const tests = rooms.map(testFor),
+    isTaken = (x, z) => tests.some((isIn) => isIn(x, z)),
     isCleared = (x, z) => isTaken(x, z) || clearings.some(([cx, cz, radius]) => (x - cx) ** 2 + (z - cz) ** 2 < radius ** 2);
   const partsOf = (list) =>
     list.flatMap(([x, z, width, depth, angle, height]) => {

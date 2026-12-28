@@ -1,10 +1,11 @@
-/* The rupee sign from the Kannada file of the same typeface, which is loaded anyway: saves a file of 36 kB.
-   Has to come after the typeface itself. */
+/* The rupee sign of the same typeface. The Latin files leave it out, and this is the only letter needed from another one: cut out of
+   anek-kannada-kannada-wght-normal.woff2 with subset-font. Has to come after the typeface itself. */
 @font-face {
   font-family: 'Anek Latin Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url('@fontsource-variable/anek-kannada/files/anek-kannada-kannada-wght-normal.woff2') format('woff2-variations');
+  src: url('data:font/woff2;base64,d09GMgABAAAAAASEABMAAAAACQgAAAQeAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGx4cND9IVkFSRAZgP1NUQVSBJicqADQvZBEICoEEgRULBgAwgVoBNgIkAwgEIAWGSgcgDAcbxwfIHodxLLIBlXY7QQieB9rc+8fhEFmz6DNrUW0GClZEIsVul2tcQEUl8opZ/e9RW9iotVXEQuKotuCJUG5IlRRM4iUsmjezEImETEgXOtJM+nVIDPXNM92j+gpn1B4VfWQRMV3lsysigBFfviQ5Nbs6BlSA/wAQwEigQKpR63/aWQPxFpnFcC1d2q0H+MUDb2AGAACKgADeBDChAAog7/0AQTnAAQDixUO1ayZf0IPerG4ApslmlT0EttqwK6VXT+WAtrN9jN27X4/A7oe+lAYCoLuk/gM0JgTBgAKYFQSKUbo3b9FFgO6rSwsRhG5aaShXolBl+HMhCIpUxQoEQLx02iSeyh7iodT+312+ADpAETeZAB5ilnJpV05A74JVIATDAQ5wgQvfHvDwzQc+xQC4Dc+RZVaXmxZPPEABdICZDgHMVDSgoiKgvf+G1/10BIDnREEwM2A4XQCskC+g0wAEqQZYIdWBEyA1QMqB1ASZAFIL5AtIbVBqg9Q5LC91IX68IP/hCIACgAqoQAkQh/WsAKpqclF713Sq0VPq7rt2LbZoE2rs3saLV2HAFaOxRq3r10UGXqtjVkUPaWuc0P66ftngtoa7joa45LSEQ/FKyOSOhWpssjNPOfw8Ymxd05iJI5dvmzKhkTxUr587ZV8/asqv+ECCz8vlreBNAcAfQMNPvAEKJmqB2gT97Qfeblu3Jv6vx6Zbo2Yt8PExdVwRl5BBx+L2PqfO7lwbXvbkIN4PpGMV6cjv2plRgRXUK+n51Jx1c2Ic3l3B2VKSYgPMSVXqNXr7ttFgfdnirz9arUmsYj6TGeLXpe3r1z9Xtr5yeg8dX5heR4VnVAs39RyEX7FlYJEt6JeuP3D24p+y2zewatWm218P/SwLUXbvPbx3xfE9q465uBwbjADC0S95gfcbOUZ/NSh2FwDuXn98E+BexT+nfjf+Pc/hll0KUAAFAIEfk3TMMnR/x69AoOSKOoKdun/kEkDhJSaJwIhnS3QI4J1YdIhaEJggfSaEEqkJBQdJh470AJVQp6DH2wZLAQL18xAw0QmCkRZwwUBjuGKWDTNGEuGGg6TDHROh8MBJCXhiwB9euDChKiaYr/YOXZ2uQdeka9G16TrKusflaq+TtizaSNFDF51YJGqvDevdWY1NWy21PEdu/b6rtrK11FwLXaKBNaX6MLbUTi1m1QXpWmyGtAnasWkti0U77VhYWZKfV15VNs111YZFJzXZdNJZS+21o6msgkoqCcpZpvVFrfvSAtGfLUqKLNWlitppUE1jj94k7XXQU6cqmCYQhUCVaaWlbTTwNfk6aa8Vm6a+vARdywy3LyNPU0pYFx0UJ1JFFTXXknlMV01U0FR7bVWUorXqeurApmJ2vjQd9Pf/BKrfIf+3QR0LAA==')
+    format('woff2-variations');
   unicode-range: U+20B9;
 }

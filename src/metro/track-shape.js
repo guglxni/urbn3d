@@ -53,10 +53,14 @@ const relaxPoints = (points, rounds) => {
 const nearestIndex = (points, { x, z }) => {
   let nearest = 0,
     least = Infinity;
-  points.forEach((point, i) => {
-    const distance = (point[0] - x) ** 2 + (point[1] - z) ** 2;
-    if (distance < least) [nearest, least] = [i, distance];
-  });
+  for (let i = 0; i < points.length; i++) {
+    const dx = points[i][0] - x,
+      dz = points[i][1] - z,
+      distance = dx * dx + dz * dz;
+    if (distance >= least) continue;
+    nearest = i;
+    least = distance;
+  }
   return nearest;
 };
 // the middle of the points around each one. Beyond the ends the line is mirrored

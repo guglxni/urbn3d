@@ -1,92 +1,12 @@
 import * as THREE from 'three';
-import { floats } from '../geometry.js';
+import { PLAIN, BATTLEMENTS } from './walls.js';
 
-// The shader draws the windows. It gets the same names. GLOW is a glass wall that is lit evenly at night, PIERS stone with strips of glass,
-// HOMES a high house of flats with balconies, ARCADE open arches and COLUMNS an open row of columns with shade behind them. HALL is clear glass
-// with a large room behind it, in the colour of its ceiling, METAL a roof of long sheets and SLATS a ceiling of thin boards with lamps.
-// BARE is plain, without the floodlights of a monument. SOLAR is a flat roof with dark panels and skylights, LATTICE a ceiling of crossed
-// boards with light falling in, CANES a bundle of thick canes, CAGE a basket that is seen through, LIGHT shines by itself, LOUVRES
-// is a roof with rows of narrow panes, ROAD has a dashed line at every whole number across and metres along, HEDGE is full of flowers,
-// and COFFERS is a white ceiling of deep diamonds, each with a light.
-// For monuments: STONE is cut blocks, or marble where the colour is pale. PANELS has niches in frames of white marble, GOTHIC pointed windows
-// with two lights, CARVED rows of figures, JALI a screen with small holes, STRIPES a thin dark line at every whole number across, SCRIPT
-// a band of letters. CLAY is a roof of tiles, WATER a pond, GRASS a lawn on a terrace, GILDED covered with gold
-const WALLS = [
-  'PLAIN',
-  'GLOW',
-  'CURTAIN',
-  'PIERS',
-  'ARCHES',
-  'NICHES',
-  'BATTLEMENTS',
-  'HOMES',
-  'ARCADE',
-  'COLUMNS',
-  'HALL',
-  'METAL',
-  'SLATS',
-  'BARE',
-  'SOLAR',
-  'LATTICE',
-  'CANES',
-  'CAGE',
-  'LIGHT',
-  'LOUVRES',
-  'ROAD',
-  'HEDGE',
-  'COFFERS',
-  'STONE',
-  'PANELS',
-  'GOTHIC',
-  'CARVED',
-  'JALI',
-  'STRIPES',
-  'CLAY',
-  'WATER',
-  'GRASS',
-  'GILDED',
-  'SCRIPT',
-];
-export const WALL_NUMBERS = Object.fromEntries(WALLS.map((name, i) => [name, i]));
-export const {
-  PLAIN,
-  GLOW,
-  CURTAIN,
-  PIERS,
-  ARCHES,
-  NICHES,
-  BATTLEMENTS,
-  HOMES,
-  ARCADE,
-  COLUMNS,
-  HALL,
-  METAL,
-  SLATS,
-  BARE,
-  SOLAR,
-  LATTICE,
-  CANES,
-  CAGE,
-  LIGHT,
-  LOUVRES,
-  ROAD,
-  HEDGE,
-  COFFERS,
-  STONE,
-  PANELS,
-  GOTHIC,
-  CARVED,
-  JALI,
-  STRIPES,
-  CLAY,
-  WATER,
-  GRASS,
-  GILDED,
-  SCRIPT,
-} = WALL_NUMBERS;
+export * from './walls.js';
 
-const AUTO = 'auto',
+const { toHalfFloat } = THREE.DataUtils,
+  AUTO = 'auto',
   SMOOTH_FROM = 12, // sides
+  CORNERS = [0, 1, 2, 0, 2, 3], // of the two triangles of a piece
   atLeastOne = (number) => Math.max(1, Math.round(number));
 
 /**
@@ -95,20 +15,32 @@ const AUTO = 'auto',
  * windows: { wall, bay, storey }: the kind of wall, how wide a window is, and how high a storey.
  */
 export function makeBuilder(plain = PLAIN) {
-  const positions = [],
-    normals = [],
-    colours = [],
-    windowPlaces = [];
+  // a whole city has two million corners. So they are written at once in the form in which the graphics chip wants them
+  let count = 0,
+    space = 1024,
+    positions = new Float32Array(space * 3),
+    normals = new Int8Array(space * 4),
+    colours = new Uint16Array(space * 4), // numbers with 16 bits
+    windowPlaces = new Float32Array(space * 2);
+  const makeSpace = () => {
+    space *= 2;
+    const twice = (numbers) => {
+      const larger = new numbers.constructor(numbers.length * 2);
+      larger.set(numbers);
+      return larger;
+    };
+    [positions, normals, colours, windowPlaces] = [positions, normals, colours, windowPlaces].map(twice);
+  };
   let middle = { x: 0, z: 0, up: 0, cosine: 1, sine: 0 };
 
   /** Where the following pieces belong, how they are turned, and how high their floor is: on a hill */
   const moveTo = (x, z, angle = 0, up = 0) => (middle = { x, z, up, cosine: Math.cos(angle), sine: Math.sin(angle) });
   /** From here on, the kind of wall where no other is asked for */
   const wear = (wall) => (plain = wall);
-  const placed = ([x, y, z]) => [
-    middle.x + x * middle.cosine - z * middle.sine,
-    middle.up + y,
-    middle.z + x * middle.sine + z * middle.cosine,
+  const placed = (point) => [
+    middle.x + point[0] * middle.cosine - point[2] * middle.sine,
+    middle.up + point[1],
+    middle.z + point[0] * middle.sine + point[2] * middle.cosine,
   ];
   const between = (p, q, share) => p.map((value, i) => value + (q[i] - value) * share);
   // a low wall with a piece standing up from every bay
@@ -123,26 +55,40 @@ export function makeBuilder(plain = PLAIN) {
   /** corners: bottom left, bottom right, top right, top left; the last one may be the first again. across × up windows fit on it */
   const quad = (corners, colour, { wall = plain, across = 1, up = 1, from = 0, smooth, uvs } = {}) => {
     if (wall == BATTLEMENTS) return battlements(corners, colour, across);
-    const [a, b, c, d] = corners.map(placed),
-      minus = (p, q) => [0, 1, 2].map((i) => p[i] - q[i]),
-      along = [0, 1, 2].map((i) => b[i] - a[i] || c[i] - d[i]),
-      upwards = minus(corners[3] === corners[0] ? c : d, a),
-      normal = new THREE.Vector3()
-        .crossVectors(new THREE.Vector3(...along), new THREE.Vector3(...upwards))
-        .normalize()
-        .toArray(),
-      places = uvs || [
-        [0, from],
-        [across, from],
-        [across, from + up],
-        [0, from + up],
-      ];
-    for (const i of [0, 1, 2, 0, 2, 3]) {
-      positions.push(...[a, b, c, d][i]);
-      const [x, y, z] = smooth ? smooth[i] : normal;
-      normals.push(x, y, z);
-      colours.push(...colour, wall);
-      windowPlaces.push(...places[i]);
+    if (count + CORNERS.length > space) makeSpace();
+    const places = corners.map(placed),
+      [a, b, c, d] = places,
+      above = corners[3] === corners[0] ? c : d,
+      alongX = b[0] - a[0] || c[0] - d[0],
+      alongY = b[1] - a[1] || c[1] - d[1],
+      alongZ = b[2] - a[2] || c[2] - d[2],
+      upX = above[0] - a[0],
+      upY = above[1] - a[1],
+      upZ = above[2] - a[2],
+      outX = alongY * upZ - alongZ * upY,
+      outY = alongZ * upX - alongX * upZ,
+      outZ = alongX * upY - alongY * upX,
+      share = 1 / (Math.sqrt(outX * outX + outY * outY + outZ * outZ) || 1),
+      flat = [outX * share, outY * share, outZ * share],
+      red = toHalfFloat(colour[0]),
+      green = toHalfFloat(colour[1]),
+      blue = toHalfFloat(colour[2]),
+      kind = toHalfFloat(wall);
+    for (let n = 0; n < CORNERS.length; n++) {
+      const i = CORNERS[n],
+        place = places[i],
+        normal = smooth ? smooth[i] : flat;
+      for (let k = 0; k < 3; k++) {
+        positions[count * 3 + k] = place[k];
+        normals[count * 4 + k] = Math.round(normal[k] * 127);
+      }
+      colours[count * 4] = red;
+      colours[count * 4 + 1] = green;
+      colours[count * 4 + 2] = blue;
+      colours[count * 4 + 3] = kind;
+      windowPlaces[count * 2] = uvs ? uvs[i][0] : i == 1 || i == 2 ? across : 0;
+      windowPlaces[count * 2 + 1] = uvs ? uvs[i][1] : i > 1 ? from + up : from;
+      count++;
     }
   };
   /** A block, or a step of a tower when the top is smaller than the foot */
@@ -251,13 +197,10 @@ export function makeBuilder(plain = PLAIN) {
   };
   const finish = () => {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', floats(positions, 3));
-    // a whole city has two million corners: small numbers keep a third of the memory free
-    const small = new Int8Array((normals.length / 3) * 4);
-    for (let i = 0; i < normals.length; i++) small[Math.floor(i / 3) * 4 + (i % 3)] = Math.round(normals[i] * 127);
-    geometry.setAttribute('normal', new THREE.BufferAttribute(small, 4, true));
-    geometry.setAttribute('aColour', new THREE.Float16BufferAttribute(colours.map(THREE.DataUtils.toHalfFloat), 4));
-    geometry.setAttribute('aWindows', floats(windowPlaces, 2));
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions.slice(0, count * 3), 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(normals.slice(0, count * 4), 4, true));
+    geometry.setAttribute('aColour', new THREE.Float16BufferAttribute(colours.slice(0, count * 4), 4));
+    geometry.setAttribute('aWindows', new THREE.BufferAttribute(windowPlaces.slice(0, count * 2), 2));
     geometry.computeBoundingSphere();
     return geometry;
   };

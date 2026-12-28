@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CITY } from '../../core/city.js';
 import { prepare } from './canvas.js';
 import { OLD_SHOPS, OLD_WALLS, trimShop } from './old-town.js';
-import { CELL, GLASS, PLAIN, SIGN, makePainter } from './painter.js';
+import { CELL, GLASS, PLAIN, SIGN, makePainter, makeSheet } from './painter.js';
 
 const PLASTER = '#dcd8cf',
   LATIN = '"Anek Latin Variable",sans-serif',
@@ -366,14 +366,16 @@ export const FACADES = [
   [47, metalRoof],
   ...(QUARTER ? [OLD_WALLS[QUARTER.facade], [67, shops(QUARTER.facade)]] : []),
 ];
-/** size: of one picture, in pixels */
-export const paintFacades = (size) => {
+/** size: of one picture, in pixels. Between two of them the page may do something else: pause() */
+export const paintFacades = async (size, pause) => {
   const length = size * size * 4,
-    all = new Uint8Array(length * FACADES.length);
-  FACADES.forEach(([seed, paint], i) => {
-    const painter = makePainter(size, seed);
+    all = new Uint8Array(length * FACADES.length),
+    sheet = makeSheet(size);
+  for (const [i, [seed, paint]] of FACADES.entries()) {
+    const painter = makePainter(size, seed, sheet);
     paint(painter);
-    all.set(painter.pixels(), i * length);
-  });
+    painter.pixels(all.subarray(i * length, (i + 1) * length));
+    await pause();
+  }
   return prepare(new THREE.DataArrayTexture(all, size, size, FACADES.length), { anisotropy: size > 256 ? 8 : 2 });
 };

@@ -125,7 +125,7 @@ src/
   styles/
 cities/NAME/     what only this city has: colours, landmarks, vehicles, the tour
 public/data/NAME/  the data the scripts make
-tools/           the scripts
+tools/           the scripts for the data, and in site/ what the build adds: a page for each city, small fonts, the offline worker
 skills/          what an AI agent follows to make a city
 tests/
 ```
@@ -133,7 +133,8 @@ tests/
 ## Good to know
 
 - Bangalore follows the published timetable. For the other cities there is none in open data, so their times and fares are made from press reports and are approximate. The app says so. In a city that was just built, the times of the trains are only examples.
-- Visits are not counted, unless you build with `VITE_CLARITY` set to a Microsoft Clarity project. The location of a person stays on the device.
+- Microsoft Clarity counts visits on urbn3d.pages.dev only, and all words on the page are masked. Your own copy counts nothing, unless you build it with `VITE_CLARITY` set to your Clarity project. The location of a person stays on the device.
+- To stay light, a page asks for everything it needs at once, and phones get smaller pictures and fewer pixels. What you have opened also opens without network.
 - Heights of most houses are estimated from space, so a single house can be wrong.
 
 ## Contributing

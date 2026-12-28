@@ -106,17 +106,20 @@ export function makeSight(squareAt) {
 
   // metres from a place to the outline of a box, seen from above
   const asideOf = (place, { x, z, halfWidth, halfDepth, cosine, sine }) => {
-    const [dx, dz] = [place.x - x, place.z - z];
-    return Math.hypot(
-      Math.max(0, Math.abs(dx * cosine + dz * sine) - halfWidth),
-      Math.max(0, Math.abs(dz * cosine - dx * sine) - halfDepth),
-    );
+    const dx = place.x - x,
+      dz = place.z - z,
+      across = Math.max(0, Math.abs(dx * cosine + dz * sine) - halfWidth),
+      along = Math.max(0, Math.abs(dz * cosine - dx * sine) - halfDepth);
+    return Math.sqrt(across * across + along * along); // Math.hypot takes ten times as long, and this runs for every house around
   };
   /** Metres from a place to the nearest of the boxes, 0 inside one */
   const roomAt = (place, boxes) => {
     let room = Infinity;
-    for (const box of boxes)
-      room = Math.min(room, Math.hypot(asideOf(place, box), Math.max(0, place.y - box.top, box.bottom - place.y)));
+    for (const box of boxes) {
+      const aside = asideOf(place, box),
+        above = Math.max(0, place.y - box.top, box.bottom - place.y);
+      room = Math.min(room, Math.sqrt(aside * aside + above * above));
+    }
     return room;
   };
   /** How high something has to be there to keep `gap` metres away from the boxes */

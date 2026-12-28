@@ -63,7 +63,7 @@ export default {
   ],
   busStop: { roof: '#c1392b', frame: '#c9ced1', poster: '#f0ece4' },
   shops: {
-    font: '"Anek Gujarati Variable","Noto Sans Gujarati",sans-serif',
+    font: '"Anek Latin Variable","Anek Gujarati Variable","Noto Sans Gujarati",sans-serif',
     words: [
       ['ફરસાણ', 'FARSAN'],
       ['મેડિકલ', 'MEDICALS'],

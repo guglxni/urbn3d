@@ -183,5 +183,5 @@ export function makeGround(world) {
     edges.visible = uMap.value > 0.01;
     middles.visible = camera.position.y > LINES_FROM;
   };
-  return { draw, isThere, sharpen: () => replacePicture(soil, dataUrl('soil.webp')) };
+  return { draw, isThere, sharpen: () => replacePicture(soil, dataUrl(isSmall ? 'soil-small.webp' : 'soil.webp')) };
 }

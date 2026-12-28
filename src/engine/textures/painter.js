@@ -9,12 +9,18 @@ export const CELL = 128, // a bay, and a storey. Pictures are painted as if they
   GLASS = 0;
 const CLOTHES = ['#b8453a', '#d9b13b', '#3d6ea8', '#e8e4da', '#4d8a5a', '#8c4a83'];
 
+/** Two empty pictures of this size, for one painter after the other */
+export const makeSheet = (size) => [newCanvas(size, size), newCanvas(size, size)];
+
 /** Paints a facade 4 bays wide and 4 storeys high (12.8 m). What it paints goes on two pictures: the colours, and what each pixel is */
-export function makePainter(size, seed) {
-  const colours = newCanvas(size, size),
-    kinds = newCanvas(size, size),
+export function makePainter(size, seed, sheet = makeSheet(size)) {
+  const [colours, kinds] = sheet,
     random = seededRandom(seed);
-  for (const context of [colours, kinds]) context.scale(size / 512, size / 512);
+  for (const context of sheet) {
+    context.save();
+    context.clearRect(0, 0, size, size);
+    context.scale(size / 512, size / 512);
+  }
 
   const box = (x, y, width, height, colour, kind = WALL) => {
     colours.fillStyle = colour;
@@ -139,20 +145,16 @@ export function makePainter(size, seed) {
     for (let row = 0; row < 4; row++) for (let column = 0; column < 4; column++) paint(column * CELL, row * CELL, column, row);
   };
   const eachStorey = (paint) => [0, 1, 2, 3].forEach((row) => paint(row * CELL));
-  /** The colours, with what each pixel is as the alpha channel. The lowest row comes first */
-  const pixels = () => {
-    const [from, kind] = [colours, kinds].map((context) => context.getImageData(0, 0, size, size).data),
-      result = new Uint8Array(size * size * 4);
+  /** Puts the colours into target, with what each pixel is as the alpha channel. The lowest row comes first. The sheet is free after it */
+  const pixels = (target = new Uint8Array(size * size * 4)) => {
+    // a whole pixel at once: red is the lowest byte
+    const [from, kind] = sheet.map((context) => new Uint32Array(context.getImageData(0, 0, size, size).data.buffer)),
+      result = new Uint32Array(target.buffer, target.byteOffset, size * size);
     for (let y = 0; y < size; y++)
-      for (let x = 0; x < size; x++) {
-        const at = (y * size + x) * 4,
-          to = ((size - 1 - y) * size + x) * 4;
-        result[to] = from[at];
-        result[to + 1] = from[at + 1];
-        result[to + 2] = from[at + 2];
-        result[to + 3] = kind[at];
-      }
-    return result;
+      for (let at = y * size, to = (size - 1 - y) * size, end = at + size; at < end; at++, to++)
+        result[to] = (from[at] & 0xffffff) | (kind[at] << 24);
+    for (const context of sheet) context.restore();
+    return target;
   };
   return {
     ...{ context: colours, random, box, shade, patch, grit, stains, glass, hood, sill, slab },

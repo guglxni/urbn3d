@@ -1,4 +1,6 @@
 /* The first page: India in 3D. It flies from city to city, and a click opens one. Without WebGL there is a picture, and the links still work */
+import { keepOffline } from '../ui/offline.js';
+import { areVisitsCounted, countVisits } from '../ui/visits.js';
 import { FAMOUS } from './famous.js';
 import { lightAt } from './light.js';
 
@@ -49,16 +51,19 @@ const HOUR = 36e5,
     const hour = asked.get('hour');
     return hour ? Math.floor((Date.now() + INDIA) / 864e5) * 864e5 - INDIA + hour * HOUR : Date.now();
   };
+const clock = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
 const showClock = () => {
-  const time = new Date(now()).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
-  $('#clock').textContent = `${document.documentElement.lang == 'hi' ? 'भारत' : 'India'} ${time}`;
+  $('#clock').textContent = `${document.documentElement.lang == 'hi' ? 'भारत' : 'India'} ${clock.format(now())}`;
 };
+$('#counted').hidden = !areVisitsCounted;
+setTimeout(keepOffline, 9000);
+setTimeout(countVisits, 1500); // after the first rush, and before most people have chosen a city
 showClock();
 button.addEventListener('click', showClock);
 
 const pins = all('.pin').map((element) => {
     const [lat, lon] = element.dataset.place.split(',').map(Number);
-    return { element, id: element.dataset.city, lat, lon };
+    return { element, id: element.dataset.city, lat, lon, wide: 0, shown: '' }; // wide: its name, in pixels. shown: where it is
   }),
   STOPS = [null, ...pins.map(({ id }) => id)]; // null is all of India
 let stop = 0,
@@ -96,12 +101,44 @@ const ease = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2),
   mix = (a, b, t) => a + (b - a) * t,
   clamp = (value, from = 0, to = 1) => Math.min(to, Math.max(from, value));
 
+const FAST = 60, // pictures a second in flight, and while it only sways
+  CALM = 30,
+  SHARPEST = 1.5, // pixels drawn for one of the page
+  LEAST = 0.75,
+  LATE = 27, // milliseconds between two pictures of a flight: more is not smooth
+  JUDGED = 16; // pictures
+/** Draws fewer pixels where the device cannot keep up. set(density): draws with so many from now on */
+const makeSharpness = (set) => {
+  let share = Math.min(1, (Number(stored(localStorage, 'sharpness')) || 1) * 1.1), // a little more than last time: it may have been busy then
+    gaps = [];
+  const now = () => Math.max(LEAST, Math.min(devicePixelRatio, SHARPEST) * share);
+  return {
+    now,
+    judge(gap) {
+      gaps.push(gap);
+      if (gaps.length < JUDGED) return;
+      const middle = gaps.sort((a, b) => a - b)[JUDGED >> 1];
+      gaps = [];
+      if (middle < LATE || now() == LEAST) return;
+      share *= 0.8;
+      stored(localStorage, 'sharpness', share.toFixed(2)); // the next visit starts with it
+      set(now());
+    },
+  };
+};
+
 const start = async () => {
   const { makeScene } = await import('./scene.js'),
     canvas = $('#india'),
-    india = await makeScene(canvas, pins),
+    // a phone that just came online, or a graphics chip that was busy: the second try mostly works
+    india = await makeScene(canvas, pins).catch(async (error) => {
+      console.warn('Trying 3D again:', error.message);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      return makeScene(canvas, pins);
+    }),
     { camera, places } = india;
   let width, height, isTall, overview;
+  const sharpness = makeSharpness((density) => india.resize(width, height, density));
 
   const place = (view) => {
     const flat = Math.cos(view.pitch) * view.distance;
@@ -216,15 +253,22 @@ const start = async () => {
   const resize = () => {
     ({ innerWidth: width, innerHeight: height } = window);
     isTall = width < 760 && height > width * 0.9;
-    india.resize(width, height, Math.min(devicePixelRatio, 1.5));
+    india.resize(width, height, sharpness.now());
+    measureNames();
     overview = wholeOf();
     if (!isLeaving) {
       view = { ...viewOf(STOPS[stop]) };
       flight = null;
     }
   };
+  // once, and not with each picture: asking for a width makes the browser lay out the page
+  const measureNames = () => {
+    for (const pin of pins) pin.wide = pin.element.firstElementChild.offsetWidth;
+  };
   resize();
   addEventListener('resize', resize);
+  button.addEventListener('click', measureNames);
+  document.fonts?.ready.then(measureNames);
 
   // the hour runs from the other end of the day to now
   const hourOf = (time) => {
@@ -238,15 +282,14 @@ const start = async () => {
     return hours;
   };
 
-  let count = 0,
-    drawn = 0,
+  let drawn = 0,
     lit = 0;
   const frame = (at) => {
     requestAnimationFrame(frame);
-    const isBusy = flight || arrival != null;
-    // half the pictures are enough while it only sways
-    if (!isBusy && count++ % 2) return;
+    const isBusy = Boolean(flight) || arrival != null;
+    if (at - drawn < 1000 / (isBusy ? FAST : CALM) - 4) return;
     const passed = Math.min(0.1, (at - drawn) / 1000);
+    if (isBusy) sharpness.judge(at - drawn);
     drawn = at;
     if (flight) {
       const t = clamp((performance.now() - flight.begin) / flight.length);
@@ -260,9 +303,9 @@ const start = async () => {
     }
     const since = arrival == null ? Infinity : performance.now() - arrival;
     if (arrival != null || at - lit > 20000 || !lit) {
+      if (at - lit > 20000) showClock();
       lit = at;
       india.setTime(hourOf(now()));
-      showClock();
     }
     if (since > ARRIVAL) arrival = null;
     pins.forEach(({ id }, i) => {
@@ -293,16 +336,19 @@ const start = async () => {
   };
 
   const placePins = () => {
-    for (const { element, id } of pins) {
-      const { x, y, z, high, wide } = places[id] ?? { ...pinPlace(id), high: 0.4, wide: 0.6 },
+    for (const pin of pins) {
+      const { element, id } = pin,
+        { x, y, z, high, wide } = places[id] ?? { ...pinPlace(id), high: 0.4, wide: 0.6 },
         foot = india.onScreen(x, y, z, width, height),
         head = india.onScreen(x, y + high * view.size, z, width, height),
         half = Math.max(16, ((foot.y - head.y) / high) * wide * 0.52);
-      element.style.transform = `translate(${foot.x.toFixed(1)}px,${foot.y.toFixed(1)}px)`;
+      const place = `translate(${foot.x.toFixed(1)}px,${foot.y.toFixed(1)}px)`,
+        size = `--high:${Math.max(30, foot.y - head.y).toFixed(0)}px;--half:${half.toFixed(0)}px`;
+      if (pin.shown == place + size) continue;
+      pin.shown = place + size;
+      element.style.cssText = `transform:${place};${size}`;
       // at the edge of a small screen the name changes to the other side
-      element.classList.toggle('turned', foot.x - half - element.firstElementChild.offsetWidth < 14);
-      element.style.setProperty('--high', `${Math.max(30, foot.y - head.y).toFixed(0)}px`);
-      element.style.setProperty('--half', `${half.toFixed(0)}px`);
+      element.classList.toggle('turned', foot.x - half - pin.wide < 14);
     }
   };
 

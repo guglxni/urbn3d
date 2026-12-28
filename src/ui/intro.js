@@ -41,7 +41,7 @@ const titleWords = () => {
 const drawTitle = ({ small, large }, width, hasStripe) => {
   const canvas = document.createElement('canvas'),
     pen = canvas.getContext('2d'),
-    fontOf = (family, size) => `700 ${size}px "Anek ${family} Variable", system-ui, sans-serif`,
+    fontOf = (family, size) => `700 ${size}px "Anek Latin Variable", "Anek ${family} Variable", system-ui, sans-serif`,
     fonts = [fontOf.bind(null, LOCAL), fontOf.bind(null, FONTS[lang] ?? LOCAL)];
   pen.font = fonts[1](100);
   const size = (width / (pen.measureText(large).width / 100 + MARGIN * 2)) | 0;
@@ -64,11 +64,13 @@ const drawTitle = ({ small, large }, width, hasStripe) => {
   }
   return canvas;
 };
-const loadFonts = ({ small, large }) =>
-  Promise.all([
-    document.fonts?.load(`700 40px "Anek ${LOCAL} Variable"`, small),
-    document.fonts?.load(`700 40px "Anek ${FONTS[lang] ?? LOCAL} Variable"`, large),
-  ]).catch(() => {});
+// one letter is enough to load a file. With a whole title, each family would also load its own Latin letters for the spaces in it
+const loadFonts = () =>
+  Promise.all(
+    [['Latin', 'A'], [LOCAL, CITY.script.letter], ...(lang == 'hi' ? [['Devanagari', 'अ']] : [])].map(([family, letter]) =>
+      document.fonts?.load(`700 40px "Anek ${family} Variable"`, letter),
+    ),
+  ).catch(() => {});
 
 /** Takes it away at once: the city is there, 3D cannot run, or the timetable is missing */
 export const endIntro = () => {
@@ -130,7 +132,7 @@ export const playIntro = async () => {
   });
   for (const type of SKIP) addEventListener(type, skip, { capture: true, passive: true });
 
-  await Promise.race([loadFonts(words), pause(700)]);
+  await Promise.race([loadFonts(), pause(700)]);
   const width = Math.round(place.clientWidth * Math.min(devicePixelRatio || 1, 2)),
     picture = drawTitle(words, width);
   place.prepend(picture);

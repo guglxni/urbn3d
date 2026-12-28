@@ -2,14 +2,26 @@
 const PREFIX = 'metro3d-',
   APP = `${PREFIX}app-__VERSION__`,
   CITY = `${PREFIX}city-__DATA__`,
-  FILES = ['__FILES__'],
-  CITIES = ['__CITIES__'],
+  FILES = ['__FILES__'], // the code that all pages share
+  CITIES = { __CITIES__: ['__FILES__'] }, // and what each city adds
   SLOW_NETWORK = 2500; // milliseconds
 
+const cityOf = (address) => address.match(/\/data\/([^/]+)\/net\.json/)?.[1];
+/** The page and the code of a city, so it opens without network. Its data is kept as it is loaded */
+const keepCity = async (city) => {
+  if (!Object.hasOwn(CITIES, city)) return;
+  const app = await caches.open(APP),
+    add = async (file) => (await app.match(file)) ?? app.add(file);
+  await Promise.all([`./${city}`, ...CITIES[city]].map((file) => add(file).catch(() => {}))); // a simple host has mumbai.html, and no /mumbai
+};
+/** Only the cities that somebody has opened: the others would be megabytes that nobody asked for */
 const keepApp = async () => {
-  const app = await caches.open(APP);
+  const app = await caches.open(APP),
+    opened = new Set();
   await app.addAll(FILES);
-  await Promise.all(CITIES.map((city) => app.add(`./${city}`).catch(() => {}))); // a simple host has mumbai.html, and no /mumbai
+  for (const name of (await caches.keys()).filter((key) => key.startsWith(PREFIX)))
+    for (const { url } of await (await caches.open(name)).keys()) opened.add(cityOf(url));
+  await Promise.all([...opened].map(keepCity));
 };
 // all but the version before this one: a page that is still open may need its files
 const dropOldVersions = async () => {
@@ -23,7 +35,7 @@ const dropOldVersions = async () => {
 const keptAs = ({ pathname }) => {
   const home = new URL(self.registration.scope).pathname,
     name = pathname.slice(home.length).replace(/(^index)?(\.html)?$/, '');
-  return !name || CITIES.includes(name) ? `./${name}` : null;
+  return !name || Object.hasOwn(CITIES, name) ? `./${name}` : null;
 };
 /** The newest page, or the one kept here when the network is gone or slow. A wrong address gets the answer of the server */
 const pageFor = async (request) => {
@@ -31,7 +43,7 @@ const pageFor = async (request) => {
   if (!address) return fetch(request);
   const kept = await (await caches.open(APP)).match(address),
     network = fetch(request);
-  if (!kept) return network;
+  if (!kept) return network.catch(() => Response.redirect('./')); // a city that was never opened: back to the map
   const newest = network.then(
       (response) => (response.ok || response.type == 'opaqueredirect' ? response : kept),
       () => kept,
@@ -74,5 +86,5 @@ self.addEventListener('message', (event) => {
     const cacheName = cacheFor(new URL(address));
     if (cacheName) await fileFor(address, cacheName, event).catch(() => {});
   };
-  event.waitUntil(Promise.all(event.data.map(keep)));
+  event.waitUntil(Promise.all([...event.data.map(keep), ...event.data.map(cityOf).filter(Boolean).map(keepCity)]));
 });

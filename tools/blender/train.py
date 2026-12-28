@@ -11,6 +11,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(os.path.join(ROOT, 'tools'))
+from columns import pack_bytes, pack_corners, pack_shorts
 SIDE, ROOF, NOSE, PLAIN, RUBBER = range(5)
 HALF = 10.45
 
@@ -283,18 +285,13 @@ def finish(model, name):
 
 
 def write(cars, path):
-    """A list as text with its length in front, then for each car: places, normals, places in the picture, parts and light, corners"""
+    """A list as text with its length in front, then for each car: places, normals, places in the picture, parts and light, corners. Read by
+    src/metro/car-model.js"""
     blobs, heads = [], []
     for name, vertices, indices in cars:
-        n = len(vertices)
-        blob = struct.pack(f'<{n * 4}h', *(v for p in vertices for v in (*p[0:3], 0)))
-        blob += struct.pack(f'<{n * 4}b', *(v for p in vertices for v in (*p[3:6], 0)))
-        blob += struct.pack(f'<{n * 2}H', *(v for p in vertices for v in p[6:8]))
-        blob += struct.pack(f'<{n * 4}B', *(v for p in vertices for v in (p[8], p[9], 0, 0)))
-        blob += struct.pack(f'<{len(indices)}H', *indices)
-        blob += b'\0' * (-len(blob) % 4)
-        heads.append([name, n, len(indices)])
-        blobs.append(blob)
+        part = lambda start, end: [p[start:end] for p in vertices]
+        blobs.append(pack_shorts(part(0, 3)) + pack_bytes(part(3, 6)) + pack_shorts(part(6, 8)) + pack_bytes(part(8, 10)) + pack_corners(indices))
+        heads.append([name, len(vertices), len(indices)])
     head = json.dumps(heads, separators=(',', ':')).encode()
     head += b' ' * (-(len(head) + 4) % 4)
     with open(path, 'wb') as file:

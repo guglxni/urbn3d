@@ -85,7 +85,7 @@ export default {
   ],
   busStop: { roof: '#1f5fa8', frame: '#c9ced1', poster: '#e8ecec' },
   shops: {
-    font: '"Anek Bangla Variable","Noto Sans Bengali",sans-serif',
+    font: '"Anek Latin Variable","Anek Bangla Variable","Noto Sans Bengali",sans-serif',
     words: [
       ['মিষ্টান্ন ভাণ্ডার', 'SWEETS'],
       ['ঔষধালয়', 'MEDICINES'],

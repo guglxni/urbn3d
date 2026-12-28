@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CITY } from '../core/city.js';
+import { IS_SMALL } from '../core/device.js';
 import { keptLevel } from './loop.js';
 import { clamp } from './math.js';
 import { makeTextures } from './textures/index.js';
@@ -21,7 +22,7 @@ const LEVELS = [
 /** The renderer, the limits on work per frame and the helpers of all parts of the scene. Each part adds to this object what others need */
 export function makeCore(canvas, data, planner) {
   const network = data.net,
-    isSmall = matchMedia('(pointer:coarse)').matches || Math.min(window.screen.width, window.screen.height) < 700,
+    isSmall = IS_SMALL,
     bestLevel = isSmall ? 1 : 0;
 
   const quality = { fps: 30, cityRadius: 5200, keptTiles: isSmall ? 26 : 44 };

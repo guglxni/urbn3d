@@ -63,7 +63,7 @@ export default {
   ],
   busStop: { roof: '#6b7072', frame: '#b4b8ba', poster: '#dfe4e0' },
   shops: {
-    font: '"Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
+    font: '"Anek Latin Variable","Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
     words: [
       ['छोले भटूरे', 'CHOLE BHATURE'],
       ['मेडिकोज़', 'MEDICOS'],

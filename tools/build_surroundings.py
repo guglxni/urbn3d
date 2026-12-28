@@ -168,6 +168,7 @@ def write_soil(city, work, water):
     sheet = np.stack([trees, bare, np.zeros_like(bare)], -1)
     picture = Image.fromarray((sheet * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
     picture.save(city.data / 'soil.webp', quality=72, method=6)
+    picture.resize((1024, 1024), Image.LANCZOS).save(city.data / 'soil-small.webp', quality=66, method=6)  # for phones
     picture.resize((512, 512), Image.LANCZOS).save(city.data / 'soil-first.webp', quality=66, method=6)  # so the city shows up sooner
     print('green', round(float(trees.mean()), 3), 'bare', round(float(bare.mean()), 3))
 

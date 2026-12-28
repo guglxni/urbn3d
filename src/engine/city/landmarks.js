@@ -37,14 +37,20 @@ const makePits = ({ makeMaterial, addMesh, throwShadow }, pits) => {
   }
 };
 
-/** Buildings people know the city by. The city has a list of functions that make them, with makeBuilder or as merged solids */
-export function makeLandmarks(world) {
+/**
+ * Buildings people know the city by. The city has a list of functions that make them, with makeBuilder or as merged solids. After each one the
+ * page may do something else: pause()
+ */
+export async function makeLandmarks(world, pause) {
   const { makeMaterial, addMesh, throwShadow } = world,
     { buildings = [], solids = [], pits = [] } = CITY_SCENE.landmarks,
     side = THREE.DoubleSide,
     solid = makeMaterial(solidVertex, solidFragment, { side }),
     withWindows = makeMaterial(landmarkVertex, landmarkFragment, { side, defines: WALL_NUMBERS });
   for (const make of solids) for (const geometry of [make()].flat()) addMesh(geometry, solid, ORDER.BUILDINGS);
-  for (const make of buildings) throwShadow(addMesh(make(), withWindows, ORDER.BUILDINGS)).frustumCulled = true;
+  for (const make of buildings) {
+    throwShadow(addMesh(make(), withWindows, ORDER.BUILDINGS)).frustumCulled = true;
+    await pause();
+  }
   if (pits.length) makePits(world, pits);
 }

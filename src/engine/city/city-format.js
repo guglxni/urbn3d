@@ -1,4 +1,5 @@
-/* The files public/data/city/X_Z.bin and far.bin, written by tools/pack.py */
+/* The files public/data/CITY/city/X_Z.bin and far.bin, written by tools/build_city.py */
+import { readColumns } from '../../core/columns.js';
 
 export const SQUARE = 1000; // metres
 const HEADER = 48, // bytes
@@ -162,15 +163,17 @@ export const readRoads = ({ i, j, roads }) => {
 
 /** The large buildings of the whole city, by squares of this many metres: [{ x, z, count, places, sizes }], the biggest buildings first */
 export const readFarBuildings = (bytes, square, isTaken) => {
-  const view = new DataView(bytes.buffer, bytes.byteOffset),
+  const total = bytes.length / FAR_BUILDING,
+    columns = readColumns(bytes),
+    middles = columns.shorts(total, 2),
+    looks = columns.bytes(total, 4), // width, depth, direction and height
     groups = new Map();
-  for (let at = 0; at < bytes.length; at += FAR_BUILDING) {
-    const x = view.getInt16(at, true),
-      z = view.getInt16(at + 2, true);
+  for (let n = 0; n < total; n++) {
+    const [x, z] = [middles[n * 2], middles[n * 2 + 1]];
     if (isTaken(x, z)) continue;
     const [column, row] = [Math.floor(x / square), Math.floor(z / square)],
       id = column * 1000 + row,
-      size = bytes.subarray(at + 4, at + FAR_BUILDING),
+      size = looks.subarray(n * 4, n * 4 + 4),
       volume = size[0] * size[1] * size[3];
     if (!groups.has(id)) groups.set(id, { x: (column + 0.5) * square, z: (row + 0.5) * square, buildings: [] });
     groups.get(id).buildings.push({ x, z, size, volume });

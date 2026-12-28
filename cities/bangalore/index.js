@@ -30,7 +30,7 @@ export default {
   ),
   busStop: { roof: '#1f4e9c', frame: '#8d9296', poster: '#e4d9b8' },
   shops: {
-    font: '"Anek Kannada Variable","Noto Sans Kannada",sans-serif',
+    font: '"Anek Latin Variable","Anek Kannada Variable","Noto Sans Kannada",sans-serif',
     // in the order of INSIDES in textures/facades.js
     words: [
       ['ಬೇಕರಿ', 'BAKERY'],

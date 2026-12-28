@@ -17,6 +17,7 @@ import { showTimePopup, syncClock } from './ui/when.js';
 import { showMe } from './ui/locate.js';
 import { findTrip } from './ui/trip.js';
 import { countVisits } from './ui/visits.js';
+import { keepOffline } from './ui/offline.js';
 import { endIntro, isIntroOn, openSky, playIntro, prepareCity } from './ui/intro.js';
 import { flatMap, drawFlatMap, drawFlatRoute } from './ui/flat-map.js';
 
@@ -206,10 +207,5 @@ setTimeout(async () => {
   }
 }, 30);
 
-const keepOffline = async () => {
-  await navigator.serviceWorker.register('sw.js');
-  const { active } = await navigator.serviceWorker.ready;
-  active.postMessage(performance.getEntriesByType('resource').map((entry) => entry.name));
-};
 setTimeout(countVisits, 3000); // after the first rush
-if (import.meta.env.PROD && navigator.serviceWorker) setTimeout(() => keepOffline().catch(() => {}), 9000);
+setTimeout(keepOffline, 9000);

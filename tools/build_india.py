@@ -8,7 +8,7 @@ Heights are the terrain tiles on AWS, colours and the lights at night NASA's Blu
 land.bin   the surface and the cut along the border
 land.webp  its colours
 maps.webp  four grey pictures in one: how steep it is to the east and to the south, the lights at night, how open to the sky. In the sea the last
-           one says how near the coast is
+           one says how near the coast is. maps-small.webp is the same for phones
 """
 import io
 import json
@@ -24,6 +24,8 @@ import shapely
 from PIL import Image, ImageDraw
 from shapely.geometry import Polygon, box, shape
 from shapely.ops import unary_union
+
+from columns import pack_corners, pack_shorts
 
 ZOOM = 7
 TILES = {
@@ -153,9 +155,10 @@ def main():
     shore = np.clip(blurred(land, 5) * 0.5 + blurred(land, 16) * 0.6, 0, 1)
     maps.paste(grey(np.where(land > 0.5, open_sky, shore)), SIZE)
     out.mkdir(parents=True, exist_ok=True)
-    maps.save(out / 'maps.webp', quality=82, method=6)
+    maps.save(out / 'maps.webp', quality=66, method=6)
+    maps.resize(SIZE, Image.LANCZOS).save(out / 'maps-small.webp', quality=74, method=6)
     sheet, px, py = spread('colour')
-    Image.fromarray(np.uint8(np.clip(keep(sample(sheet, px, py), 96), 0, 255))).save(out / 'land.webp', quality=80, method=6)
+    Image.fromarray(np.uint8(np.clip(keep(sample(sheet, px, py), 96), 0, 255))).save(out / 'land.webp', quality=72, method=6)
 
     # the surface
     india = unary_union([p.simplify(0.022) if p.area > 0.02 else p.convex_hull.buffer(0.035, 3) for p in india.geoms])
@@ -195,7 +198,6 @@ def main():
     points = np.column_stack([surface[:, 0], height_at(surface), surface[:, 1]])
     sides = [np.column_stack([np.array(r)[:, 0], height_at(np.array(r)), np.array(r)[:, 1]]) for r in edges]
     UNIT = 32767 / 18
-    pack = lambda values: np.round(values * UNIT).astype('<i2').tobytes()
     head = {
         **{'unit': 1 / UNIT, 'middle': MIDDLE, 'squeeze': SQUEEZE, 'west': WEST, 'north': NORTH, 'east': EAST, 'south': SOUTH},
         **{'points': len(points), 'corners': len(corners), 'rings': [len(r) for r in sides]},
@@ -203,10 +205,8 @@ def main():
     }
     text = json.dumps(head).encode()
     text += b' ' * (-(len(text) + 4) % 4)
-    body = pack(points) + pack(np.concatenate(sides))
-    body += b'\0' * (-len(body) % 4)
-    kind = '<u4' if len(points) > 65535 else '<u2'
-    (out / 'land.bin').write_bytes(len(text).to_bytes(4, 'little') + text + body + np.array(corners, kind).tobytes())
+    body = pack_shorts(np.round(np.concatenate([points, *sides]) * UNIT)) + pack_corners(corners)
+    (out / 'land.bin').write_bytes(len(text).to_bytes(4, 'little') + text + body)
     print(len(points), 'points', len(corners) // 3, 'triangles', [f'{p.name} {p.stat().st_size // 1024} KB' for p in out.iterdir()])
 
 

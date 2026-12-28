@@ -13,6 +13,7 @@ import numpy as np, pyarrow.parquet as pq, shapely, shapely.ops
 from PIL import Image, ImageDraw
 from build_roads import main_roads
 from city import Hills, believable, read_city
+from columns import pack_bytes, pack_shorts
 
 CITY, WORK = read_city(sys.argv[1]), sys.argv[2]
 OUT = str(CITY.data)
@@ -31,6 +32,11 @@ WRONG = OWN.get('wrongHeights', [])                     # names of houses whose 
 t0 = time.time()
 def say(*a): print(f'{time.time() - t0:5.1f}s', *a, flush=True)
 def to_m(c): return np.column_stack(((c[:, 0] - LON0) * KX, -(c[:, 1] - LAT0) * KZ))
+
+
+def far_file(x, z, looks):
+    """far.bin, read by city-format.js: the middles in metres, then width, depth, direction and height. Neighbours next to each other, so it gets small"""
+    order = np.lexsort((x, z, x // 250)); return pack_shorts(np.column_stack((x, z))[order]) + pack_bytes(looks[order])
 
 
 def height_map():
@@ -302,9 +308,9 @@ if __name__ == '__main__':
             open(f'{OUT}/city/{name}.bin', 'wb').write(data)
     say(len(names), 'blocks', round(sum(sizes) / 1e6, 1), 'MB, middle/largest KB', int(np.median(sizes) / 1e3), max(sizes) // 1000, 'roads', nroad)
     # far view: only the largest, in the same cell order
-    cut = np.sort(imp)[-min(FAR_BUILDINGS, len(imp))]; m = imp >= cut; far = np.column_stack((np.round(x[m]).astype('<i2').view(np.uint8).reshape(-1, 2), np.round(z[m]).astype('<i2').view(np.uint8).reshape(-1, 2), q_size(w[m]), q_size(d[m]), q_ang(an[m]), q_high(h[m])))
+    cut = np.sort(imp)[-min(FAR_BUILDINGS, len(imp))]; m = imp >= cut; far = far_file(np.round(x[m]), np.round(z[m]), np.column_stack((q_size(w[m]), q_size(d[m]), q_ang(an[m]), q_high(h[m]))))
     rd = main_roads(CITY, WORK)[0]
     G = 200; nx, nz = (X1 - X0) // G, (Z1 - Z0) // G; cov = np.zeros((nz, nx)); np.add.at(cov, (np.clip(((z - Z0) / G).astype(int), 0, nz - 1), np.clip(((x - X0) / G).astype(int), 0, nx - 1)), w * d); cov = np.clip(cov / (G * G) * 2.2, 0, 1)
-    open(f'{OUT}/far.bin', 'wb').write(far.tobytes()); open(f'{OUT}/roads.bin', 'wb').write(rd.tobytes())
+    open(f'{OUT}/far.bin', 'wb').write(far); open(f'{OUT}/roads.bin', 'wb').write(rd.tobytes())
     base = json.dumps(dict(blocks=names, density=dict(x0=X0, z0=Z0, size=G, nx=nx, nz=nz, d=base64.b64encode((cov * 255).astype(np.uint8).tobytes()).decode())), separators=(',', ':')); open(f'{OUT}/base.json', 'w').write(base)
     say('far view', m.sum(), 'buildings, main road numbers', len(rd), 'file KB', os.path.getsize(f'{OUT}/base.json') // 1000)

@@ -107,7 +107,7 @@ export default {
   ],
   busStop: { roof: '#8d1a16', frame: '#9aa0a3', poster: '#e8dcc0' },
   shops: {
-    font: '"Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
+    font: '"Anek Latin Variable","Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
     words: [
       ['बेकरी', 'BAKERY'],
       ['मेडिकल', 'MEDICAL'],

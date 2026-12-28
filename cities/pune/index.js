@@ -58,7 +58,7 @@ export default {
   ),
   busStop: { roof: '#1f5f3a', frame: '#9aa0a3', poster: '#e6e0cf' },
   shops: {
-    font: '"Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
+    font: '"Anek Latin Variable","Anek Devanagari Variable","Noto Sans Devanagari",sans-serif',
     words: [
       ['अमृततुल्य', 'AMRUTTULYA CHAHA'],
       ['मिसळ', 'MISAL HOUSE'],

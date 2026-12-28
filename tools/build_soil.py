@@ -22,5 +22,6 @@ bare = np.clip((red - blue - 34) / 50, 0, 1) * np.clip((light - 95) / 50, 0, 1)
 sheet = np.stack([np.maximum(trees, lawns), bare, np.zeros_like(bare)], -1)
 picture = Image.fromarray((sheet * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6))
 picture.save(f'{data}/soil.webp', quality=72, method=6)
+picture.resize((1024, 1024), Image.LANCZOS).save(f'{data}/soil-small.webp', quality=66, method=6)  # for phones
 picture.resize((512, 512), Image.LANCZOS).save(f'{data}/soil-first.webp', quality=66, method=6)  # so the city shows up sooner
 print('green', round(float(np.maximum(trees, lawns).mean()), 3), 'bare', round(float(bare.mean()), 3))
