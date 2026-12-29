@@ -247,6 +247,9 @@ if __name__ == '__main__':
     # everything. "areas" in build.json gives those the storeys they are published to have: lat, lon, radius, floors.
     # A radius alone would also lift the club house, the shops and the pump houses that stand among the towers, so:
     #   a fifth number  - the footprint of one of the real blocks; only that size and larger is lifted
+    #   "to"            - and no larger than this. A building much bigger than a block is a school, a club house or
+    #                     an amenity hall, never a tower of flats, and those are often unnamed in the map, so size is
+    #                     the only thing that can tell them apart from the blocks.
     #   "except"        - names of houses inside the area that are not as tall as the rest, left at their own height
     # Putting the club house and the shops here is right, not a workaround: they are in the same published complex.
     if AREAS is None or not AREAS:
@@ -256,13 +259,14 @@ if __name__ == '__main__':
             at, floors = (area['at'], area['floors']) if isinstance(area, dict) else (area[:3], area[3])
             la, lo, rad = at
             least = area.get('from', 0) if isinstance(area, dict) else (area[4] if len(area) > 4 else 0)
+            most = area.get('to', 1e9) if isinstance(area, dict) else 1e9
             ax, az = (lo - LON0) * KX, -(la - LAT0) * KZ
-            near = (np.hypot(B[:, 0] - ax, B[:, 1] - az) < rad) & (B[:, 5] >= least)
+            near = (np.hypot(B[:, 0] - ax, B[:, 1] - az) < rad) & (B[:, 5] >= least) & (B[:, 5] <= most)
             left = area.get('except') if isinstance(area, dict) else None
             if left and NAMES is not None and len(NAMES) == len(B):
                 near &= ~np.isin(NAMES, list(left))
             h[near] = floors * 3.2 + 1
-            say('an area given its own storeys', (round(la, 4), round(lo, 4)), f'{rad} m', f'{floors} floors, {floors * 3.2 + 1:.0f} m', f'from {least:.0f} m2', 'houses', int(near.sum()), f'left out {len(left or [])}')
+            say('an area given its own storeys', (round(la, 4), round(lo, 4)), f'{rad} m', f'{floors} floors, {floors * 3.2 + 1:.0f} m', f'{least:.0f}-{most if most < 1e8 else 0:.0f} m2', 'houses', int(near.sum()), f'left out {len(left or [])}')
     # one outline this big without a height or storeys is a whole site: a campus, a power station, a school with its grounds
     k = ~((B[:, 5] > SITE) & np.isnan(B[:, 6]) & ~(B[:, 7] > 0) & (B[:, 8] == 0)); B, h = B[k], h[k]
     own = np.ones(len(B), bool)

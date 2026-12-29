@@ -7,6 +7,7 @@
       "at": [19.00491, 73.01555, 400],
       "floors": 13,
       "from": 600,
+      "to": 1000,
       "except": [
         "Seawoods Estates Club House",
         "Seawoods Estates Guest House",
