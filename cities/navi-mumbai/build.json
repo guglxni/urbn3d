@@ -2,7 +2,30 @@
   "towersFrom": 90,
   "towersWithin": [72.93, 19.175, 73.16, 18.9],
   "models": [[19.0421, 73.0267, 150]],
-  "areas": [[19.00491, 73.01555, 400, 13]],
+  "areas": [
+    {
+      "at": [19.00491, 73.01555, 400],
+      "floors": 13,
+      "from": 600,
+      "except": [
+        "Seawoods Estates Club House",
+        "Seawoods Estates Guest House",
+        "Seawoods Estates Telecom Office",
+        "Seawoods Estates Administrative Office",
+        "Shops 9 to 14",
+        "Shop 1",
+        "Shop 2, 3, 4, 5",
+        "Shop 6, 7,",
+        "Badminton Court",
+        "Billiards",
+        "Squash Court",
+        "Water Tower",
+        "Fireworks Store",
+        "Doctor's Clinic",
+        "Club Restaurant"
+      ]
+    }
+  ],
   "notTowers": [
     "25 South",
     "Ahuja Towers",
