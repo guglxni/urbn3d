@@ -375,6 +375,12 @@ export default {
     'Compass: turn north up': 'होकायंत्र: उत्तर वर करा',
   },
   stations: {},
-  future: {},
+  future: {
+    'Taloja MIDC': 'तळोजा एम.आय.डी.सी.',
+    'Navi Mumbai International Airport': 'नवी मुंबई आंतरराष्ट्रीय विमानतळ',
+    Khandeshwar: 'खांदेश्वर',
+    Panchanand: 'पंचानंद',
+    'Sector 34': 'सेक्टर ३४',
+  },
   places: {},
 };
