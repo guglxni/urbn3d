@@ -25,4 +25,13 @@ export const FAMOUS = {
     name: { en: 'Shaniwar Wada', hi: 'शनिवार वाड़ा' },
   },
   bangalore: { size: 2.2, turn: 0, label: 'right', name: { en: 'Vidhana Soudha', hi: 'विधान सौध' } },
+  // close to Mumbai as well, so it stands a little aside
+  'navi-mumbai': {
+    size: 1.35,
+    turn: 0,
+    label: 'right',
+    aside: [-0.5, 0.55],
+    hides: ['mumbai'],
+    name: { en: 'DY Patil Stadium', hi: 'डी. वाय. पाटील स्टेडियम' },
+  },
 };

@@ -29,6 +29,7 @@ MODELS = OWN.get('models', [])                          # drawn as their own mod
 UNDER = OWN.get('under', [])                            # outlines of underground stations without the mark that says so: lat, lon, radius
 HUTS = OWN.get('huts', [])                              # areas so dense that the map has only some of their houses: outlines of lat, lon
 WRONG = OWN.get('wrongHeights', [])                     # names of houses whose height is wrong in the map
+AREAS = OWN.get('areas', [])                             # areas where the map has the houses but no height at all: lat, lon, radius, floors
 t0 = time.time()
 def say(*a): print(f'{time.time() - t0:5.1f}s', *a, flush=True)
 def to_m(c): return np.column_stack(((c[:, 0] - LON0) * KX, -(c[:, 1] - LAT0) * KZ))
@@ -231,6 +232,13 @@ if __name__ == '__main__':
     hills = Hills(CITY)
     if hills.bytes: B = B[~hills.over(B[:, 0], B[:, 1], 5)]; cells = {k: kept for k, v in cells.items() if (kept := [r for r in v if hills.over(*r[2].T, 3).mean() < .34])}
     say('shapes ready'); rng = np.random.default_rng(4); h = heights(B, look, rng)
+    # where the map has whole complexes but no height at all, the 90 m satellite grid smears one number over them all.
+    # "areas" in build.json gives those the storeys they really have: lat, lon, radius, floors
+    for la, lo, rad, floors in AREAS:
+        ax, az = (lo - LON0) * KX, -(la - LAT0) * KZ
+        near = np.hypot(B[:, 0] - ax, B[:, 1] - az) < rad
+        h[near] = floors * 3.2 + 1
+        say('an area given its own storeys', (round(la, 4), round(lo, 4)), f'{rad} m', f'{floors} floors, {floors * 3.2 + 1:.0f} m', 'houses', int(near.sum()))
     # one outline this big without a height or storeys is a whole site: a campus, a power station, a school with its grounds
     k = ~((B[:, 5] > SITE) & np.isnan(B[:, 6]) & ~(B[:, 7] > 0) & (B[:, 8] == 0)); B, h = B[k], h[k]
     own = np.ones(len(B), bool)

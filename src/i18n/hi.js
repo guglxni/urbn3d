@@ -586,6 +586,11 @@ export default {
     'Kada Agrahara Road': 'काडा अग्रहार रोड',
     Sarjapura: 'सरजापुरा',
     'Sarjapura Terminal': 'सरजापुरा टर्मिनल',
+    Panchanand: 'पंचानंद',
+    'Sector 34': 'सेक्टर ३४',
+    'Taloja MIDC': 'तलोजा एम.आई.डी.सी.',
+    'Navi Mumbai International Airport': 'नवी मुंबई अंतरराष्ट्रीय हवाई अड्डा',
+    Khandeshwar: 'खांदेश्वर',
   },
   // well-known places, and what is written at the exits
   places: {
