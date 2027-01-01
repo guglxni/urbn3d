@@ -37,7 +37,7 @@ import {
 import { lookAtCity, lookFutureLine, lookLine, lookTrip, markTripTrains, refit } from './ui/look.js';
 import { getLevel, layout, makeSheet, raise, setLevel } from './ui/sheet.js';
 import { whereAmI } from './ui/locate.js';
-import { makeCameraControls, pickCamera, showCameraPopup, switchMetro, startTour } from './ui/camera.js';
+import { makeCameraControls, pickCamera, pickPlace, showCameraPopup, switchMetro, startTour } from './ui/camera.js';
 import { changeLanguage, showLanguages } from './ui/language.js';
 import { tick } from './ui/live.js';
 import { drawFlatMap, drawFlatRoute } from './ui/flat-map.js';
@@ -152,6 +152,7 @@ const BUTTONS = {
   },
   light: pickLight,
   camera: pickCamera,
+  place: (index) => pickPlace(+index),
   sight: (index) => startTour(+index),
 };
 const onClick = ({ target }) => {

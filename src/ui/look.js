@@ -1,5 +1,5 @@
 import { network, planner, stations, scene, state } from '../state.js';
-import { t } from '../i18n/index.js';
+import { t, placeName } from '../i18n/index.js';
 import { esc, isPhone, isSideways, reducedMotion, safeInset } from './base.js';
 import { icons } from './icons.js';
 import { badge } from './format.js';
@@ -318,6 +318,17 @@ export const lookStation = (index, ms) => {
 
 export const lookAtCity = (ms) => {
   if (scene) flyTo(scene.district, { tilt: 1.16, room: isPhone() ? mapRoom(8, 14, 6) : mapRoom(40, 26) }, ms);
+};
+/** A place or a station that somebody searched for. The landmarks of the tour have a view of their own */
+export const lookPlace = ({ name, type, station, x = station.x, z = station.z }) => {
+  const isArea = type == 'Area',
+    sight = type && scene.sights.find((other) => other.name.en == name && Math.hypot(other.x - x, other.z - z) < 500),
+    { d, p, a, y } = sight || { d: (isArea ? 1700 : 480) * (isPhone() ? 1.25 : 1), p: isArea ? 0.8 : 0.65, a: 0 };
+  resetMap();
+  scene.poke();
+  // the name of a building goes below it, not over it. A station has its name on the map already
+  scene.setTags(type ? [placePin({ x, z }, placeName(name), !isArea)] : null);
+  fly({ x: sight?.x ?? x, z: sight?.z ?? z, y, d, p, a });
 };
 export const lookLine = (ms) => {
   if (!scene) return;

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { before, describe, test } from 'node:test';
 import { addNames, addStations, placeName, setLang, stationName } from '../src/i18n/index.js';
-import { city, onlyBangalore, planner, readJson } from './helpers.js';
+import { city, net, onlyBangalore, planner, readJson } from './helpers.js';
+import { makeSearch } from '../src/metro/planner/search.js';
 
 const { stations, search } = planner,
   names = readJson('names.json');
@@ -77,3 +78,10 @@ for (const [lang, queries] of Object.entries(QUERIES).filter(([lang]) => city ==
       );
     });
   });
+
+test('areas are found in a city without a metro', () => {
+  const { search: searchPlaces } = makeSearch({ data: net, network: { stations: [], nearest: () => [] }, exits: {} }),
+    [name, , x, z] = net.places.find(([, type]) => type == 'Area'),
+    first = searchPlaces(name)[0];
+  assert.deepEqual([first.name, first.x, first.z, first.station], [name, x, z, undefined]);
+});

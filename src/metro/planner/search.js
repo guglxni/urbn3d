@@ -88,7 +88,7 @@ export function makeSearch({ data, network, exits }) {
     stationIndex = placeIndex = null;
   };
 
-  // the station to walk to, or the closest one when all are too far
+  // the station to walk to, or the closest one when all are too far. None in a city without a metro
   const stationFor = ({ x, z, i }) =>
     nearest(x, z, 4)
       .map(({ station, metres }) => {
@@ -110,7 +110,7 @@ export function makeSearch({ data, network, exits }) {
       if (!score) continue;
       // a place typed in full comes before a station that is only near it
       const bonus = entry.type != 'Area' && entry.keys[0].joined == query.joined ? 9 : 0;
-      found.push({ entry, score: score - nameLength(entry) - nearest(entry.x, entry.z)[0].metres / 900 + bonus });
+      found.push({ entry, score: score - nameLength(entry) - (nearest(entry.x, entry.z)[0]?.metres ?? 0) / 900 + bonus });
     }
     return found;
   };
@@ -147,7 +147,7 @@ export function makeSearch({ data, network, exits }) {
       .map((entry) => {
         const { kind, name, station, i, type, note, x, z } = entry;
         if (kind == 'station') return { kind, name, station };
-        const { station: closest, metres, isFar, walk } = stationFor(entry);
+        const { station: closest, metres, isFar, walk } = stationFor(entry) ?? {};
         return { kind, i, name, type, note, x, z, station: closest, metres, isFar, walk };
       });
   };

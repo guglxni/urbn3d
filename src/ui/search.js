@@ -44,6 +44,7 @@ const stationDetails = (station) => {
   return [lang == 'en' && station.kn, fullName].filter(Boolean).join(', ');
 };
 const placeDetails = ({ name, type, station, metres, isFar, walk }) => {
+  if (!station) return esc(placeTypes()[type] || type); // a city without a metro
   const near = esc(stationName(station)),
     way =
       !isFar && walk <= WALKABLE
@@ -51,15 +52,22 @@ const placeDetails = ({ name, type, station, metres, isFar, walk }) => {
         : t('{far} from {place}', { far: distance(metres), place: near });
   return [placeName(name) != name && esc(name), esc(placeTypes()[type] || type), way].filter(Boolean).join(', ');
 };
-const suggestionRow = (entry, index) => {
+/** attributes: what tells this row from the others. saysStation: also in words, where not everything is about the metro */
+export const resultRow = (entry, attributes, saysStation = false) => {
   const row = (mark, name, details) =>
-    `<button class="row" role="option" id="suggestion-${index}" data-suggestion="${index}" aria-selected="${index == state.highlighted}">` +
+    `<button class="row" role="option" ${attributes}>` +
     `${mark}<span><b>${name}</b>${details ? `<small>${details}</small>` : ''}</span></button>`;
   const iconMark = (name) => `<span class="badges">${icons[name]}</span>`;
   if (entry.isMe) return row(iconMark('me'), t('Use my location'));
   if (entry.kind == 'place') return row(iconMark('pin'), esc(placeName(entry.name)), placeDetails(entry));
-  return row(badges(entry.station.lines), esc(stationName(entry.station)), esc(stationDetails(entry.station)));
+  return row(
+    badges(entry.station.lines),
+    esc(stationName(entry.station)),
+    [saysStation && t('Metro station'), esc(stationDetails(entry.station))].filter(Boolean).join(', '),
+  );
 };
+const suggestionRow = (entry, index) =>
+  resultRow(entry, `id="suggestion-${index}" data-suggestion="${index}" aria-selected="${index == state.highlighted}"`);
 const popularEntries = (field) => {
   const entries = POPULAR.map((id) => planner.byId[id]).map((station) => ({ kind: 'station', station, name: station.name })),
     other = state[otherField(field)];

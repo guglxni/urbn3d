@@ -5,6 +5,7 @@ import { t, lang } from '../i18n/index.js';
 import { $, esc, morph } from './base.js';
 import { icons } from './icons.js';
 import { layout } from './sheet.js';
+import { goToPlace, listenToPlaceSearch, placeSearchHtml } from './go-to-place.js';
 
 // the ways to see the city besides the map
 const WAYS = {
@@ -56,6 +57,8 @@ const popupHtml = () => {
   });
   const home = HOME ? `<a class="chip" href="${esc(HOME)}">${t('Map of India')}</a>` : '';
   return (
+    placeSearchHtml() +
+    '<div id="ways-to-see">' +
     (cities.length > 1 ? `<small>${t('Cities')}</small><div class="chips cities">${home}${cities.join('')}</div>` : '') +
     `<small>${t('See the city')}</small><div class="ways">${ways.join('')}</div>` +
     (places.length
@@ -63,7 +66,8 @@ const popupHtml = () => {
         `<button class="btn" data-sight="0">${icons.play}<span>${t('Take the tour')}</span></button>` +
         `<div class="chips">${places.join('')}</div>`
       : '') +
-    (stations.length ? metroSwitch() : '')
+    (stations.length ? metroSwitch() : '') +
+    '</div>'
   );
 };
 const metroSwitch = () =>
@@ -77,7 +81,9 @@ export const showCameraPopup = (visible) => {
   if (visible && !scene) return;
   $('camera-popup').hidden = !visible;
   $('camera-button').setAttribute('aria-expanded', visible);
-  if (visible) $('camera-popup').innerHTML = popupHtml();
+  if (!visible) return;
+  $('camera-popup').innerHTML = popupHtml();
+  listenToPlaceSearch(() => showCameraPopup(false));
 };
 
 const release = () => {
@@ -132,6 +138,12 @@ export const startTour = (index) => {
   };
   scene.startTour(index);
   scene.poke();
+};
+/** index: which of the places that were found */
+export const pickPlace = (index) => {
+  showCameraPopup(false);
+  if (way || isOnTour) pickCamera('map');
+  goToPlace(index);
 };
 export const pickCamera = (wanted) => {
   if (wanted == 'next') return scene?.skipTour();

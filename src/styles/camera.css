@@ -13,6 +13,25 @@
   padding: 16px;
   z-index: 2;
 }
+#ways-to-see {
+  margin-top: 14px;
+}
+#place-search .field {
+  margin-top: 6px;
+}
+#place-search .field > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 10px 0 12px;
+  color: var(--muted);
+}
+#place-search .field input {
+  min-width: 0;
+}
+#place-results:not(:empty) {
+  margin-top: 8px;
+}
 #camera-popup .ways {
   display: grid;
   margin: 4px -8px 12px;
@@ -182,7 +201,7 @@
     right: calc(8px + env(safe-area-inset-right));
     top: calc(52px + env(safe-area-inset-top));
     width: min(332px, calc(100% - 16px));
-    max-height: calc(100% - 64px);
+    max-height: calc(100% - 64px - var(--keyboard, 0px));
     padding: 14px;
     z-index: 4;
   }

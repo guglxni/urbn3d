@@ -3,6 +3,11 @@ export default {
   words: {
     // the camera
     'See the city': 'शहर पाहा',
+    'Go to a place': 'एखाद्या ठिकाणी जा',
+    'Metro station': 'मेट्रो स्थानक',
+    'Area or sight': 'परिसर किंवा प्रेक्षणीय स्थळ',
+    'No place called “{q}”.': '“{q}” नावाचे ठिकाण नाही.',
+    Clear: 'पुसा',
     Explore: 'फेरफटका',
     Fly: 'उड्डाण करा',
     'Anywhere, like a drone': 'ड्रोनसारखे कुठेही',

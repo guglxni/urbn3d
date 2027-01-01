@@ -3,6 +3,11 @@ export default {
   words: {
     // the camera
     'See the city': 'ನಗರ ನೋಡಿ',
+    'Go to a place': 'ಒಂದು ಸ್ಥಳಕ್ಕೆ ಹೋಗಿ',
+    'Metro station': 'ಮೆಟ್ರೋ ನಿಲ್ದಾಣ',
+    'Area or sight': 'ಪ್ರದೇಶ ಅಥವಾ ಪ್ರೇಕ್ಷಣೀಯ ಸ್ಥಳ',
+    'No place called “{q}”.': '“{q}” ಹೆಸರಿನ ಸ್ಥಳ ಇಲ್ಲ.',
+    Clear: 'ಅಳಿಸಿ',
     Explore: 'ಸುತ್ತಾಡಿ',
     Fly: 'ಹಾರಾಟ',
     'Anywhere, like a drone': 'ಡ್ರೋನ್\u200cನಂತೆ ಎಲ್ಲಿ ಬೇಕಾದರೂ',
