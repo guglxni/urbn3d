@@ -386,6 +386,13 @@ export default {
     Khandeshwar: 'खांदेश्वर',
     Panchanand: 'पंचानंद',
     'Sector 34': 'सेक्टर ३४',
+    'Taloja Village': 'तळोजा गाव',
+    Kalamboli: 'कळंबोली',
+    'Kalamboli Sector 13E': 'कळंबोली सेक्टर १३इ',
+    'Kalamboli Sector 7E': 'कळंबोली सेक्टर ७इ',
+    'Kalamboli Sector 2E': 'कळंबोली सेक्टर २इ',
+    Kamothe: 'कामोठे',
+    'Kamothe Sector 34': 'कामोठे सेक्टर ३४',
   },
   places: {},
 };

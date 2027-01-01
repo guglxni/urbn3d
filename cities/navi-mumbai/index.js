@@ -13,23 +13,23 @@ const words = wordsForMadeTimes({
     'Navi Mumbai in 3D': 'नवी मुंबई 3D में',
     'CBD Belapur to Pendhar, door to door': 'सी.बी.डी. बेलापुर से पेंढार, घर से मंज़िल तक',
     'Line 1': 'लाइन 1',
-    'Line 1A': 'लाइन 1A',
-    'Line 2': 'लाइन 2',
-    'CIDCO has approved the extension of Line 1 from Pendhar to the international airport at Ulwe. The first stage, Pendhar to Taloja MIDC, is about three kilometres.':
-      'सिडको ने लाइन 1 को पेंढार से उल्वे के अंतरराष्ट्रीय हवाई अड्डे तक बढ़ाने को मंजूरी दी है। पहला चरण, पेंढार से तलोजा एम.आई.डी.सी., लगभग तीन किलोमीटर।',
-    'Line 2 is to run from Khandeshwar to Taloja MIDC, joining the airport line at its southern end.':
-      'लाइन 2 खांदेश्वर से तलोजा एम.आई.डी.सी. तक चलेगी, जहाँ वह हवाई अड्डा लाइन से मिलती है।',
+    'Line 2': 'लाइन 2: पेंढार से उल्वे में अंतरराष्ट्रीय हवाई अड्डे के टर्मिनल 4 तक, 14.07 किलोमीटर और 11 स्टेशन।',
+    'Line 1A': 'लाइन 1A: सी.बी.डी. बेलापुर से सागर संगम तक 3.02 किलोमीटर का विस्तार, दो स्टेशन।',
+    'The cabinet approved Line 2 in June 2026: Pendhar to Terminal 4 of the international airport at Ulwe, 14.07 km with 11 stations, full operations targeted for 2031-32.':
+      'मंत्रिमंडल ने जून 2026 में लाइन 2 को मंजूरी दी: पेंढार से उल्वे में अंतरराष्ट्रीय हवाई अड्डे के टर्मिनल 4 तक, 14.07 किलोमीटर और 11 स्टेशन, पूरा संचालन 2031-32 का लक्ष्य।',
+    'Line 1A was approved at the same time: a 3.02 km extension from CBD Belapur to Sagar Sangam, with two stations, meeting the proposed Mumbai Metro Gold Line 8.':
+      'लाइन 1A को भी उसी समय मंजूरी मिली: सी.बी.डी. बेलापुर से सागर संगम तक 3.02 किलोमीटर का विस्तार, दो स्टेशन, प्रस्तावित मुंबई मेट्रो गोल्ड लाइन 8 से मिलती है।',
   },
   ownMarathi: {
     'Navi Mumbai in 3D': 'नवी मुंबई 3D मध्ये',
     'CBD Belapur to Pendhar, door to door': 'सी.बी.डी. बेलापूर ते पेंढार, घरापासून ठिकाणापर्यंत',
     'Line 1': 'मार्गिका 1',
-    'Line 1A': 'मार्गिका १अ',
-    'Line 2': 'मार्गिका २',
-    'CIDCO has approved the extension of Line 1 from Pendhar to the international airport at Ulwe. The first stage, Pendhar to Taloja MIDC, is about three kilometres.':
-      'सिडकोने मार्गिका १ पेंढारहून उल्वे येथील आंतरराष्ट्रीय विमानतळापर्यंत वाढवण्यास मान्यता दिली आहे. पहिला टप्पा, पेंढार ते तळोजा एम.आय.डी.सी., सुमारे तीन किलोमीटर.',
-    'Line 2 is to run from Khandeshwar to Taloja MIDC, joining the airport line at its southern end.':
-      'मार्गिका २ खांदेश्वरहून तळोजा एम.आय.डी.सी.पर्यंत धावणार आहे, जिथे ती विमानतळ मार्गिकेला मिळते.',
+    'Line 2': 'मार्गिका २: पेंढारहून उल्वे येथील आंतरराष्ट्रीय विमानतळाच्या टर्मिनल ४ पर्यंत, १४.०७ किलोमीटर आणि ११ स्थानके.',
+    'Line 1A': 'मार्गिका १अ: सी.बी.डी. बेलापूर ते सागर संगम, ३.०२ किलोमीटरचा विस्तार, दोन स्थानके.',
+    'The cabinet approved Line 2 in June 2026: Pendhar to Terminal 4 of the international airport at Ulwe, 14.07 km with 11 stations, full operations targeted for 2031-32.':
+      'मंत्रिमंडळाने जून २०२६ मध्ये मार्गिका २ ला मान्यता दिली: पेंढारहून उल्वे येथील आंतरराष्ट्रीय विमानतळाच्या टर्मिनल ४ पर्यंत, १४.०७ किलोमीटर आणि ११ स्थानके, पूर्ण कार्यवाही २०३१-३२ चे लक्ष्य.',
+    'Line 1A was approved at the same time: a 3.02 km extension from CBD Belapur to Sagar Sangam, with two stations, meeting the proposed Mumbai Metro Gold Line 8.':
+      'मार्गिका १अ लाही त्याच वेळी मान्यता मिळाली: सी.बी.डी. बेलापूर ते सागर संगम, ३.०२ किलोमीटरचा विस्तार, दोन स्थानके, प्रस्तावित मुंबई मेट्रो गोल्ड मार्गिका ८ ला मिळते.',
   },
 });
 
@@ -122,6 +122,14 @@ export default {
       'Taloja MIDC': 'तळोजा एम.आय.डी.सी.',
       Khandeshwar: 'खांदेश्वर',
       'Navi Mumbai International Airport': 'नवी मुंबई आंतरराष्ट्रीय विमानतळ',
+      // Line 2, the planned line to the airport
+      'Taloja Village': 'तळोजा गाव',
+      Kalamboli: 'कळंबोली',
+      'Kalamboli Sector 13E': 'कळंबोली सेक्टर १३इ',
+      'Kalamboli Sector 7E': 'कळंबोली सेक्टर ७इ',
+      'Kalamboli Sector 2E': 'कळंबोली सेक्टर २इ',
+      Kamothe: 'कामोठे',
+      'Kamothe Sector 34': 'कामोठे सेक्टर ३४',
     },
     hi: {
       Panchanand: 'पंचानंद',
@@ -129,6 +137,13 @@ export default {
       'Taloja MIDC': 'तलोजा एम.आई.डी.सी.',
       Khandeshwar: 'खांदेश्वर',
       'Navi Mumbai International Airport': 'नवी मुंबई अंतरराष्ट्रीय हवाई अड्डा',
+      'Taloja Village': 'तलोजा गाँव',
+      Kalamboli: 'कलंबोली',
+      'Kalamboli Sector 13E': 'कलंबोली सेक्टर 13ई',
+      'Kalamboli Sector 7E': 'कलंबोली सेक्टर 7ई',
+      'Kalamboli Sector 2E': 'कलंबोली सेक्टर 2ई',
+      Kamothe: 'कामोठे',
+      'Kamothe Sector 34': 'कामोठे सेक्टर 34',
     },
   },
   look: LOOK,
